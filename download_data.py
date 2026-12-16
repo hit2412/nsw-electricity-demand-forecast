@@ -3,19 +3,21 @@ import os
 
 os.makedirs("data/raw", exist_ok=True)
 
+#pretend to be a normal browser to avoid being blocked by the server
 headers = {"User-Agent": "Mozilla/5.0"}
 
 
 # ---------- Electricity demand data (AEMO) ----------
 
+# loop through every month in 2024 and 2025 to download the electricity demand data ( 24 months in total)
 for year in [2024, 2025]:
     for month in range(1, 13):
         ym = f"{year}{month:02d}"
         filename = f"PRICE_AND_DEMAND_{ym}_NSW1.csv"
-
         if os.path.exists(f"data/raw/{filename}"):
             continue
-
+        
+        #download the file from AEMO website
         url = f"https://aemo.com.au/aemo/data/nem/priceanddemand/{filename}"
         response = requests.get(url, headers=headers)
 
