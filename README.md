@@ -27,9 +27,10 @@ Mean Absolute Error on 2025 test data:
 | Model | Features | MAE |
 |---|---|---|
 | Polynomial regression | temperature, temperature² | 1,134 MW |
-| Multiple linear regression | + holiday, weekday, hour | **950 MW** |
+| Multiple linear regression | + holiday, weekday, hour | 950 MW |
+| Random forest | same 5 features | **642 MW** |
 
-Adding time and holiday features improved accuracy by 16%.
+Adding time and holiday features improved accuracy by 16%. The random forest then cut the error by a further 32% using the same features, because it can learn non-linear patterns like the evening peak.
 
 ## Key findings
 
@@ -40,11 +41,11 @@ Adding time and holiday features improved accuracy by 16%.
 ## Limitations
 
 - Sydney weather is used as a proxy for all of NSW
-- Linear regression treats hour of day as a straight line, so it can't fully capture the daily demand curve
+- Linear regression treats hour of day as a straight line, so it can't fully capture the daily demand curve (the random forest handles this better)
 
 ## Next steps
 
-- Random forest and gradient boosting models
+- Gradient boosting model
 - Lag features (past demand)
 - Error analysis on peak hours and heatwaves
 
