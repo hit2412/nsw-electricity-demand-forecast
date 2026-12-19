@@ -1,6 +1,6 @@
 # NSW Electricity Demand Forecaster
 
-Forecasting hourly electricity demand in New South Wales from weather, time and public holiday data.
+Forecasting hourly electricity demand in New South Wales from weather, time, public holiday and past demand data.
 
 ## Overview
 
@@ -18,8 +18,9 @@ Electricity demand in NSW changes with temperature, time of day and the calendar
 2. Cleaned the data, converted timestamps, and joined demand and weather into one hourly table
 3. Dropped electricity price, since price is driven by demand (data leakage)
 4. Engineered features: temperature², public holiday flag, hour of day, weekday
-5. Trained on 2024 and tested on 2025 (a time-based split, so the model never sees the future)
-6. Compared every model against a naive baseline: demand at the same hour one week earlier
+5. Added a lag feature: demand at the same hour one week earlier (always known at forecast time, so no leakage)
+6. Trained on 2024 and tested on 2025 (a time-based split, so the model never sees the future)
+7. Compared every model with a naive baseline: demand at the same hour one week earlier
 
 ## Results
 
@@ -31,27 +32,30 @@ Mean Absolute Error on 2025 test data:
 | Polynomial regression | temperature, temperature² | 1,134 MW |
 | Multiple linear regression | + holiday, weekday, hour | 950 MW |
 | Random forest | same 5 features | 642 MW |
-| Gradient boosting | same 5 features | **597 MW** |
+| Gradient boosting | same 5 features | 597 MW |
+| Gradient boosting | 5 features + last week | **523 MW** |
 
-Gradient boosting is the best model: 37% more accurate than linear regression and 18% better than the naive baseline. Only the tree-based models beat the baseline, because they can learn non-linear patterns like the evening peak.
+Gradient boosting with the last-week lag feature is the best model: 28% better than the naive baseline and 45% more accurate than linear regression. Adding last week's demand alone cut the error by 12%. Only the tree-based models beat the baseline, because they can learn non-linear patterns like the evening peak.
 
 ## Key findings
 
 - Demand vs temperature is U-shaped: heating in winter, cooling in summer
 - Demand peaks around 6pm and dips at midday because of rooftop solar
 - NSW winter peaks are higher than summer peaks
+- The best model follows normal days well but underpredicts the daily peaks and struggles on public holidays
 
 ## Limitations
 
 - Sydney weather is used as a proxy for all of NSW
-- Linear regression treats hour of day as a straight line, so it can't fully capture the daily demand curve
+- Linear regression treats hour of day as a straight line, so it can't capture the daily demand curve
 - Tree-based models can't predict beyond the range seen in training, so record heatwaves may be underpredicted
+- Holidays are rare (about 11 a year), so the model has few examples to learn from
 
 ## Next steps
 
-- Lag features (past demand), with a leakage check
-- Error analysis on peak hours and heatwaves
-- Feature importance
+- Feature importance: which features the model relies on most
+- Error analysis on peak hours, holidays and heatwaves
+- Try humidity as an extra feature
 
 ## Project structure
 
