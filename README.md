@@ -4,12 +4,12 @@ Forecasting hourly electricity demand in New South Wales from weather, time, pub
 
 ## Overview
 
-Electricity demand in NSW changes with temperature, time of day and the calendar. This project collects two years of real data, explores those patterns, and builds regression models to predict demand.
+Electricity demand in NSW changes with temperature, sunshine, time of day and the calendar. This project collects two years of real data, explores those patterns, and builds regression models to predict demand.
 
 ## Data
 
 - **Demand:** AEMO (Australian Energy Market Operator), 5-minute NSW demand data for 2024–2025, resampled to hourly
-- **Weather:** Open-Meteo API, hourly temperature and humidity for Sydney
+- **Weather:** Open-Meteo API, hourly temperature, humidity, cloud cover and solar radiation for Sydney
 - **Holidays:** NSW public holidays from the `holidays` Python package
 
 ## Approach
@@ -21,7 +21,7 @@ Electricity demand in NSW changes with temperature, time of day and the calendar
 5. Added a lag feature: demand at the same hour one week earlier (always known at forecast time, so no leakage)
 6. Trained on 2024 and tested on 2025 (a time-based split, so the model never sees the future)
 7. Compared every model with a naive baseline: demand at the same hour one week earlier
-8. Analysed the best model with feature importance and error analysis
+8. Used feature importance and error analysis to find weak spots, then added cloud cover and solar radiation to fix them
 
 ## Results
 
@@ -34,21 +34,23 @@ Mean Absolute Error on 2025 test data:
 | Multiple linear regression | + holiday, weekday, hour | 950 MW |
 | Random forest | same 5 features | 642 MW |
 | Gradient boosting | same 5 features | 597 MW |
-| Gradient boosting | 5 features + last week | **523 MW** |
+| Gradient boosting | 5 features + last week | 523 MW |
+| Gradient boosting | + cloud cover, solar radiation | **415 MW** |
 
-Gradient boosting with the last-week lag feature is the best model: 28% better than the naive baseline and 45% more accurate than linear regression. Only the tree-based models beat the baseline, because they can learn non-linear patterns.
+The best model is gradient boosting with 8 features: 43% better than the naive baseline and 56% more accurate than linear regression. Adding cloud cover and solar radiation alone cut the error by 21%.
 
 ## Feature importance
 
-Measured with permutation importance (how much worse the MAE gets when a feature is shuffled):
+Measured on the 6-feature model with permutation importance (how much worse the MAE gets when a feature is shuffled):
 
 - **Last week's demand** matters most (~460 MW), then **temperature** and **hour of day** (~350 MW each)
 - **Temperature²** adds almost nothing to gradient boosting. It was essential for linear regression, but trees can learn the U-shape from temperature directly
 
 ## Error analysis
 
-- Errors are lowest at night (~200 MW) and highest at **midday, 10am–3pm (~900–960 MW)**
-- Likely cause: rooftop solar. Midday grid demand depends on how sunny it is, and the model only knows temperature, not cloud cover
+- With 6 features, errors were lowest at night (~200 MW) and highest at **midday, 10am–3pm (~900–960 MW)**
+- Likely cause: rooftop solar. Midday grid demand depends on how sunny it is, and the model only knew temperature
+- After adding cloud cover and solar radiation, **midday errors dropped to ~600–700 MW**, while night errors stayed the same, which confirms solar was the cause
 - Public holidays: **815 MW** error vs **514 MW** on normal days, since holidays are rare in the training data
 
 ## Key findings
@@ -56,17 +58,18 @@ Measured with permutation importance (how much worse the MAE gets when a feature
 - Demand vs temperature is U-shaped: heating in winter, cooling in summer
 - Demand peaks around 6pm and dips at midday because of rooftop solar
 - NSW winter peaks are higher than summer peaks
+- Sunshine matters as much as temperature for midday demand
 
 ## Limitations
 
-- Sydney weather is used as a proxy for all of NSW
-- No sunshine or cloud cover data, which hurts midday predictions
+- One Sydney weather location is used for all of NSW, so sunshine across the state is only partly captured. Midday is still the hardest time to predict
 - Tree-based models can't predict beyond the range seen in training, so record heatwaves may be underpredicted
 - Holidays are rare (about 11 a year), so the model has few examples to learn from
 
 ## Next steps
 
-- Add cloud cover or solar radiation from Open-Meteo, to improve midday predictions
+- Add RMSE and percentage error alongside MAE
+- Try weather from several NSW locations
 - Try humidity as an extra feature
 
 ## Project structure

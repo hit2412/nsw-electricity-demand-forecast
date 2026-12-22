@@ -37,8 +37,9 @@ params = {
     "longitude": 151.21,
     "start_date": "2024-01-01",
     "end_date": "2025-12-31",
-    "hourly": "temperature_2m,relative_humidity_2m",
-    "timezone": "Australia/Brisbane"
+    "hourly": "temperature_2m,relative_humidity_2m,cloud_cover,shortwave_radiation",
+    "timezone": "Australia/Brisbane",
+    
 }
 
 response = requests.get(weather_url, params=params)
