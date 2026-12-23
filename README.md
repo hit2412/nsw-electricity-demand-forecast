@@ -39,6 +39,16 @@ Mean Absolute Error on 2025 test data:
 
 The best model is gradient boosting with 8 features: 43% better than the naive baseline and 56% more accurate than linear regression. Adding cloud cover and solar radiation alone cut the error by 21%.
 
+### Best model, three ways
+
+| Metric | Value | What it means |
+|---|---|---|
+| MAE | 415 MW | The typical miss in an hour |
+| RMSE | 590 MW | Like MAE, but big misses count more |
+| Percentage error (MAPE) | 5.9% | On average, within about 6% of real demand |
+
+RMSE is about 40% higher than MAE. A histogram of the errors shows why: most hours have small misses, with a thin tail of bigger ones, mostly at midday and on public holidays.
+
 ## Feature importance
 
 Measured on the 6-feature model with permutation importance (how much worse the MAE gets when a feature is shuffled):
@@ -68,9 +78,9 @@ Measured on the 6-feature model with permutation importance (how much worse the 
 
 ## Next steps
 
-- Add RMSE and percentage error alongside MAE
 - Try weather from several NSW locations
 - Try humidity as an extra feature
+- Build a small app so people can try the model
 
 ## Project structure
 
